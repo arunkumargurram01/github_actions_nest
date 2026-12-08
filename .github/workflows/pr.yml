@@ -1,0 +1,56 @@
+# PR Check workflow
+# Runs whenever a pull request targets the main branch.
+# It checks the code (lint + tests) and confirms the app builds
+# BEFORE anything is merged into main.
+
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main] # only PRs whose TARGET (base) branch is main
+    types: [opened, synchronize, reopened]
+    # opened      -> when the PR is first created
+    # synchronize -> every time you push a new commit to the feature branch
+    # reopened    -> when a closed PR is reopened
+
+jobs:
+  pr-check:
+    name: Lint, Test and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # GitHub checks out a temporary "merge commit":
+      # your feature branch already merged with the latest main.
+      # So you are testing what main WOULD look like after merging.
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+
+      - name: Show PR info
+        run: |
+          echo "PR #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}"
+          echo "From branch: ${{ github.head_ref }}"
+          echo "Into branch: ${{ github.base_ref }}"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run e2e tests
+        run: npm run test:e2e
+
+      - name: Build application
+        run: npm run build
+
+      - name: Success message
+        run: echo "PR passed lint, tests and build. Safe to merge."
