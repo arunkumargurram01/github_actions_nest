@@ -1,0 +1,58 @@
+name: Artifacts
+
+on:
+  push: 
+    branches:
+      - main
+
+jobs:
+  create-build:
+    name: build, test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout to repo
+        uses: actions/checkout@v4
+
+      - name: Set up node 
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Lint
+        run: npm run lint
+      
+      - name: Run Tests
+        run: npm run test
+
+      - name: Run Build
+        run: npm run build
+
+      # uploading the created build of nestjs to artifacts
+      - name: Upload Build Artifact 
+        uses: actions/upload-artifact@v4
+        with: 
+          name: nestjs-build # name of the artifact to access
+          path: dist/ # folder/file to select to build the artifact from runner
+
+
+  dockerize-build:
+    needs: [create-build] #this job will execute on job create-build, this job won't run untill create-build job completed.
+    name: create build container
+    runs-on: ubuntu-latest
+
+
+    steps:
+    # downloading the nestjs build artifact from 
+      - name: downloading nestjs Build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nestjs-build
+          path: dist/
+
+      - name: Check downloaded files
+        run: ls -la dist/
