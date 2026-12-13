@@ -1,0 +1,38 @@
+name: Accessing Artifact from other workflows
+
+on: 
+  workflow_run:
+    workflows: ["Artifacts"]
+    types: [completed]
+    branches: [main]
+
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy-artifact:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+        - name: Download CI artifact
+          uses: actions/download-artifact@v4
+          with:
+            name: nestjs-build
+            path: dist/
+            github-token: ${{ github.token }}
+            repository: ${{ github.repository }}
+            run-id: ${{ github.event.workflow_run.id }}
+
+        - name: Verify downloaded files
+          run: ls -la dist/
+
+        - name: message
+          run: echo "CI workflow artifact accessed in This workflow"
+
+        # Add AWS authentication and deployment steps here
+
+
+      
