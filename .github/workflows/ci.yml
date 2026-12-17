@@ -4,7 +4,8 @@ name : First Github actions workflow
 on : #event trigger 
   push : 
     branches:
-      - main
+      # - main
+      - update-welcome-message
 
 jobs : #defining jobs inside the workflow
   first-job:

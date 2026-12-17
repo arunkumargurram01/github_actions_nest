@@ -3,7 +3,8 @@ name: Artifacts
 on:
   push: 
     branches:
-      - main
+      # - main
+      - update-welcome-message
 
 jobs:
   create-build:
